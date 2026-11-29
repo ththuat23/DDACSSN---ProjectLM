@@ -1,5 +1,10 @@
 import torch
 
+from decoding.min_new_tokens import (
+    suppress_early_eos,
+    validate_min_new_tokens
+)
+
 def combined_from_logits(
     logits,
     temperature=0.8,
@@ -114,11 +119,14 @@ def combined_decode(
     max_new_tokens=70,
     temperature=0.8,
     top_k=None,
-    top_p=None
+    top_p=None,
+    min_new_tokens=0
 ):
     """
     Sinh văn bản bằng Temperature kết hợp Top-k hoặc Top-p.
     """
+
+    validate_min_new_tokens(min_new_tokens, max_new_tokens)
 
     model.eval()
 
@@ -133,9 +141,15 @@ def combined_decode(
 
     with torch.no_grad():
 
-        for _ in range(max_new_tokens):
+        for generated_length in range(max_new_tokens):
 
             logits = model(input_ids).logits[:, -1, :]
+            logits = suppress_early_eos(
+                logits,
+                tokenizer.eos_token_id,
+                generated_length,
+                min_new_tokens
+            )
 
             next_token = combined_from_logits(
                 logits,

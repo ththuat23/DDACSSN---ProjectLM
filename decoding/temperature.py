@@ -1,5 +1,10 @@
 import torch
 
+from decoding.min_new_tokens import (
+    suppress_early_eos,
+    validate_min_new_tokens
+)
+
 def temperature_probs(logits, temperature):
     if temperature <= 0:
         raise ValueError("temperature phải lớn hơn 0")
@@ -35,10 +40,13 @@ def temperature_decode(
     tokenizer,
     prompt,
     max_new_tokens=50,
-    temperature=1.0
+    temperature=1.0,
+    min_new_tokens=0
 ):
     if temperature <= 0:
         raise ValueError("temperature phải lớn hơn 0")
+
+    validate_min_new_tokens(min_new_tokens, max_new_tokens)
 
     model.eval()
 
@@ -53,12 +61,17 @@ def temperature_decode(
     input_length = input_ids.shape[-1]
 
     with torch.no_grad():
-        for _ in range(max_new_tokens):
+        for generated_length in range(max_new_tokens):
 
             # Lấy logits trực tiếp từ mô hình
             logits = model(input_ids).logits
 
-            next_token_logits = logits[:, -1, :]
+            next_token_logits = suppress_early_eos(
+                logits[:, -1, :],
+                tokenizer.eos_token_id,
+                generated_length,
+                min_new_tokens
+            )
 
             # Điều chỉnh logits theo nhiệt độ
             scaled_logits = next_token_logits / temperature

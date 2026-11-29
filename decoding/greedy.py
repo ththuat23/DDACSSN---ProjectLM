@@ -1,5 +1,10 @@
 import torch
 
+from decoding.min_new_tokens import (
+    suppress_early_eos,
+    validate_min_new_tokens
+)
+
 
 def greedy_from_logits(logits):
     # Chuyển vector [vocab_size] thành [1, vocab_size]
@@ -19,7 +24,15 @@ def greedy_from_logits(logits):
     return next_token
 
 
-def greedy_decode(model, tokenizer, prompt, max_new_tokens=50):
+def greedy_decode(
+    model,
+    tokenizer,
+    prompt,
+    max_new_tokens=50,
+    min_new_tokens=0
+):
+    validate_min_new_tokens(min_new_tokens, max_new_tokens)
+
     model.eval()
 
     device = next(model.parameters()).device
@@ -35,13 +48,18 @@ def greedy_decode(model, tokenizer, prompt, max_new_tokens=50):
 
     # Sinh token liên tiếp
     with torch.no_grad():
-        for _ in range(max_new_tokens):
+        for generated_length in range(max_new_tokens):
 
             # Lấy logits trực tiếp từ mô hình
             logits = model(input_ids).logits
 
             # Lấy logits của token cuối cùng
-            next_token_logits = logits[:, -1, :]
+            next_token_logits = suppress_early_eos(
+                logits[:, -1, :],
+                tokenizer.eos_token_id,
+                generated_length,
+                min_new_tokens
+            )
 
             next_token = greedy_from_logits(
                 next_token_logits

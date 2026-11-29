@@ -1,5 +1,10 @@
 import torch
 
+from decoding.min_new_tokens import (
+    suppress_early_eos,
+    validate_min_new_tokens
+)
+
 def top_k_filter_logits(logits, k):
     if k <= 0:
         raise ValueError("top_k phải lớn hơn 0")
@@ -60,10 +65,13 @@ def top_k_decode(
     tokenizer,
     prompt,
     max_new_tokens=50,
-    top_k=50
+    top_k=50,
+    min_new_tokens=0
 ):
     if top_k <= 0:
         raise ValueError("top_k phải lớn hơn 0")
+
+    validate_min_new_tokens(min_new_tokens, max_new_tokens)
 
     model.eval()
 
@@ -78,12 +86,17 @@ def top_k_decode(
     input_length = input_ids.shape[-1]
 
     with torch.no_grad():
-        for _ in range(max_new_tokens):
+        for generated_length in range(max_new_tokens):
 
             # Lấy logits trực tiếp từ mô hình
             logits = model(input_ids).logits
 
-            next_token_logits = logits[:, -1, :]
+            next_token_logits = suppress_early_eos(
+                logits[:, -1, :],
+                tokenizer.eos_token_id,
+                generated_length,
+                min_new_tokens
+            )
 
             next_token = top_k_from_logits(
                 next_token_logits,
