@@ -114,3 +114,13 @@ python -m jupyter notebook experiments\experiment.ipynb
 - `evaluate_results.py`: đọc `results/raw_results.json`, tính các chỉ số đánh
   giá và lưu chi tiết vào `results/evaluation_details.json`, tổng hợp vào
   `results/evaluation_summary.csv`.
+
+## 7. Cập nhật tuần 5
+
+- Đã loại 7 mẫu sinh rỗng khỏi bảng tính trung bình.
+- Thay nội dung `.gitignore` bằng mẫu dành cho dự án Python.
+- Đặt `min_new_tokens` cho tất cả phương pháp lấy mẫu, chạy lại thí nghiệm và
+  báo cáo trung bình ± độ lệch chuẩn qua 3 seed: 42, 123 và 2026.
+- Thực hiện khảo sát nhỏ với `temperature ∈ {0.7, 1.0, 1.3}` và
+  `top-p ∈ {0.8, 0.9, 0.95}`; vẽ đồ thị Distinct-2 theo perplexity.
+
