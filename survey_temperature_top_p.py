@@ -77,16 +77,34 @@ def summarize_results(results):
 
     summary = []
     for (temperature, top_p), samples in sorted(groups.items()):
+        valid_distinct_2_scores = [
+            item["distinct_2"]
+            for item in samples
+            if item["generated_text"].strip()
+            and item["distinct_2"] is not None
+        ]
+        valid_perplexities = [
+            item["perplexity"]
+            for item in samples
+            if item["generated_text"].strip()
+            and item["perplexity"] is not None
+        ]
         summary.append({
             "temperature": temperature,
             "top_p": top_p,
             "samples": len(samples),
-            "distinct_2": sum(
-                item["distinct_2"] for item in samples
-            ) / len(samples),
-            "perplexity": sum(
-                item["perplexity"] for item in samples
-            ) / len(samples)
+            "valid_distinct_2_samples": len(valid_distinct_2_scores),
+            "valid_perplexity_samples": len(valid_perplexities),
+            "distinct_2": (
+                sum(valid_distinct_2_scores) / len(valid_distinct_2_scores)
+                if valid_distinct_2_scores
+                else None
+            ),
+            "perplexity": (
+                sum(valid_perplexities) / len(valid_perplexities)
+                if valid_perplexities
+                else None
+            )
         })
 
     return summary
@@ -105,6 +123,8 @@ def save_summary(summary):
                 "temperature",
                 "top_p",
                 "samples",
+                "valid_distinct_2_samples",
+                "valid_perplexity_samples",
                 "distinct_2",
                 "perplexity"
             ]
@@ -128,6 +148,9 @@ def plot_results(summary):
     fig, ax = plt.subplots(figsize=(10, 7))
 
     for item in summary:
+        if item["perplexity"] is None or item["distinct_2"] is None:
+            continue
+
         ax.scatter(
             item["perplexity"],
             item["distinct_2"],
@@ -250,8 +273,8 @@ def main():
                         )
                     else:
                         print("Warning: Văn bản sinh ra đang rỗng")
-                        distinct_2_score = 0.0
-                        perplexity = 0.0
+                        distinct_2_score = None
+                        perplexity = None
 
                     result = {
                         "prompt_id": prompt_item["id"],
@@ -267,9 +290,19 @@ def main():
                     results.append(result)
                     completed.add(key)
                     save_raw_results(config, prompts, results)
+                    distinct_2_display = (
+                        f"{distinct_2_score:.4f}"
+                        if distinct_2_score is not None
+                        else "N/A (empty text)"
+                    )
+                    perplexity_display = (
+                        f"{perplexity:.4f}"
+                        if perplexity is not None
+                        else "N/A (empty text)"
+                    )
                     print(
-                        f"Distinct-2: {distinct_2_score:.4f} | "
-                        f"Perplexity: {perplexity:.4f}"
+                        f"Distinct-2: {distinct_2_display} | "
+                        f"Perplexity: {perplexity_display}"
                     )
 
     if len(completed) != total or len(results) != total:
