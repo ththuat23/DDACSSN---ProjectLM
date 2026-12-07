@@ -120,7 +120,8 @@ def combined_decode(
     temperature=0.8,
     top_k=None,
     top_p=None,
-    min_new_tokens=0
+    min_new_tokens=0,
+    use_cache=False
 ):
     """
     Sinh văn bản bằng Temperature kết hợp Top-k hoặc Top-p.
@@ -138,12 +139,24 @@ def combined_decode(
     ).to(device)
 
     input_length = input_ids.shape[-1]
+    past_key_values = None
+    model_input_ids = input_ids
 
     with torch.no_grad():
 
         for generated_length in range(max_new_tokens):
 
-            logits = model(input_ids).logits[:, -1, :]
+            if use_cache:
+                outputs = model(
+                    model_input_ids,
+                    past_key_values=past_key_values,
+                    use_cache=True
+                )
+                past_key_values = outputs.past_key_values
+            else:
+                outputs = model(input_ids)
+
+            logits = outputs.logits[:, -1, :]
             logits = suppress_early_eos(
                 logits,
                 tokenizer.eos_token_id,
@@ -162,6 +175,7 @@ def combined_decode(
                 [input_ids, next_token],
                 dim=-1
             )
+            model_input_ids = next_token
 
             if (
                 tokenizer.eos_token_id is not None

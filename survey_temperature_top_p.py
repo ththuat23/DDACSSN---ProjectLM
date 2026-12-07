@@ -22,13 +22,14 @@ from run_experiments_min20_3seeds import (
 
 BASE_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = BASE_DIR / "results"
-RAW_FILE = RESULTS_DIR / "temperature_top_p_survey.json"
-SUMMARY_FILE = RESULTS_DIR / "temperature_top_p_survey.csv"
-PLOT_FILE = RESULTS_DIR / "temperature_top_p_distinct2_vs_perplexity.png"
+RAW_FILE = RESULTS_DIR / "temperature_top_p_survey_20prompts.json"
+SUMMARY_FILE = RESULTS_DIR / "temperature_top_p_survey_20prompts.csv"
+PLOT_FILE = RESULTS_DIR / "temperature_top_p_survey_20prompts_distinct2_vs_perplexity.png"
 
 TEMPERATURES = [0.7, 1.0, 1.3]
 TOP_P_VALUES = [0.8, 0.9, 0.95]
-PROMPT_COUNT = 4
+PROMPT_COUNT = 20
+PROMPTS_PER_CATEGORY = 5
 PROMPT_SELECTION_SEED = 42
 
 
@@ -175,7 +176,7 @@ def plot_results(summary):
     ax.set_ylabel("Mean Distinct-2")
     ax.set_title(
         "Temperature + Top-p: Distinct-2 vs Perplexity\n"
-        "4 prompts (1/category) × 3 seeds"
+        "20 prompts (5/category) × 3 seeds"
     )
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
@@ -190,10 +191,20 @@ def main():
         seed=PROMPT_SELECTION_SEED
     )
 
-    categories = {item["category"] for item in prompts}
-    if len(prompts) != PROMPT_COUNT or len(categories) != PROMPT_COUNT:
+    category_counts = {}
+    for item in prompts:
+        category = item["category"]
+        category_counts[category] = category_counts.get(category, 0) + 1
+    if (
+        len(prompts) != PROMPT_COUNT
+        or len(category_counts) != 4
+        or any(
+            count != PROMPTS_PER_CATEGORY
+            for count in category_counts.values()
+        )
+    ):
         raise ValueError(
-            "Khảo sát cần chọn đúng một prompt từ mỗi category."
+            "Khảo sát cần chọn 20 prompt, gồm 5 prompt từ mỗi category."
         )
 
     config = {
@@ -257,7 +268,8 @@ def main():
                         max_new_tokens=MAX_NEW_TOKENS,
                         min_new_tokens=MIN_NEW_TOKENS,
                         temperature=temperature,
-                        top_p=top_p
+                        top_p=top_p,
+                        use_cache=True
                     )
 
                     if generated_text.strip():
