@@ -4,6 +4,10 @@ from decoding.min_new_tokens import (
     suppress_early_eos,
     validate_min_new_tokens
 )
+from decoding.no_repeat_ngram import (
+    suppress_repeated_ngrams,
+    validate_no_repeat_ngram_size
+)
 
 
 def greedy_from_logits(logits):
@@ -29,9 +33,11 @@ def greedy_decode(
     tokenizer,
     prompt,
     max_new_tokens=50,
-    min_new_tokens=0
+    min_new_tokens=0,
+    no_repeat_ngram_size=0
 ):
     validate_min_new_tokens(min_new_tokens, max_new_tokens)
+    validate_no_repeat_ngram_size(no_repeat_ngram_size)
 
     model.eval()
 
@@ -59,6 +65,11 @@ def greedy_decode(
                 tokenizer.eos_token_id,
                 generated_length,
                 min_new_tokens
+            )
+            next_token_logits = suppress_repeated_ngrams(
+                input_ids,
+                next_token_logits,
+                no_repeat_ngram_size
             )
 
             next_token = greedy_from_logits(

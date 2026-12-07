@@ -8,6 +8,7 @@ from decoding.beam_search import beam_search_decode
 from decoding.temperature import temperature_decode
 from decoding.top_k import top_k_decode
 from decoding.top_p import top_p_decode
+from evaluation.repetition import repetition_rate
 
 
 # TẢI MODEL
@@ -15,10 +16,23 @@ model, tokenizer = load_model()
 
 prompt = "Artificial intelligence is"
 max_tokens = 50
+min_tokens = 20
 
 # HÀM ĐO THỜI GIAN
-def run_strategy(name, decode_function, **kwargs):
+def run_strategy(name, decode_function, compare_repetition=False, **kwargs):
     print(f"\n{name} -")
+    kwargs = dict(kwargs)
+    kwargs.setdefault("min_new_tokens", min_tokens)
+
+    before_rate = None
+    if compare_repetition:
+        before_text = decode_function(
+            model, tokenizer, prompt,
+            max_new_tokens=max_tokens,
+            **kwargs
+        )
+        before_rate = repetition_rate(before_text, n=3)
+        kwargs["no_repeat_ngram_size"] = 3
 
     if torch.cuda.is_available():
         torch.cuda.synchronize()
@@ -40,6 +54,13 @@ def run_strategy(name, decode_function, **kwargs):
     print(generated_text)
     print(f"Latency: {latency:.4f} seconds")
 
+    if compare_repetition:
+        print(f"Repetition rate before: {before_rate:.2f}%")
+        print(
+            "Repetition rate after (no_repeat_ngram_size=3): "
+            f"{repetition_rate(generated_text, n=3):.2f}%"
+        )
+
     return latency
 
 
@@ -48,12 +69,14 @@ results = {}
 
 results["Greedy"] = run_strategy(
     "GREEDY",
-    greedy_decode
+    greedy_decode,
+    compare_repetition=True
 )
 
 results["Beam Search"] = run_strategy(
     "BEAM SEARCH",
     beam_search_decode,
+    compare_repetition=True,
     beam_width=5
 )
 

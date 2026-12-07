@@ -1,6 +1,11 @@
 
 import torch
 
+from decoding.no_repeat_ngram import (
+    suppress_repeated_ngrams,
+    validate_no_repeat_ngram_size
+)
+
 
 def beam_search_from_logits(logits, beam_width):
     """
@@ -47,7 +52,8 @@ def beam_search_decode(
     max_new_tokens=50,
     beam_width=5,
     length_penalty=0.6,
-    min_new_tokens=0
+    min_new_tokens=0,
+    no_repeat_ngram_size=0
 ):
     # Kiểm tra tham số
     if beam_width <= 0:
@@ -61,6 +67,7 @@ def beam_search_decode(
 
     if min_new_tokens < 0 or min_new_tokens > max_new_tokens:
         raise ValueError("min_new_tokens phải nằm trong khoảng 0 đến max_new_tokens")
+    validate_no_repeat_ngram_size(no_repeat_ngram_size)
 
     model.eval()
 
@@ -106,6 +113,12 @@ def beam_search_decode(
                     and generated_length < min_new_tokens
                 ):
                     next_token_logits[:, eos_token_id] = float("-inf")
+
+                next_token_logits = suppress_repeated_ngrams(
+                    sequence,
+                    next_token_logits,
+                    no_repeat_ngram_size
+                )
 
                 # Chọn các token có log probability cao nhất
                 top_log_probs, top_tokens = beam_search_from_logits(

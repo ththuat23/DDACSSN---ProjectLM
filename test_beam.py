@@ -1,5 +1,6 @@
 from models.model_loader import load_model
 from decoding.beam_search import beam_search_decode, calculate_beam_score
+from evaluation.repetition import repetition_rate
 
 # Tải GPT-2 small
 model, tokenizer = load_model()
@@ -16,11 +17,31 @@ result = beam_search_decode(
     max_new_tokens=50,
     beam_width=5,
     length_penalty=0.6,
-    min_new_tokens=0
+    min_new_tokens=20
+)
+
+result_no_repeat = beam_search_decode(
+    model,
+    tokenizer,
+    prompt,
+    max_new_tokens=50,
+    beam_width=5,
+    length_penalty=0.6,
+    min_new_tokens=20,
+    no_repeat_ngram_size=3
 )
 
 print("Prompt:", prompt)
-print("Generated text:", result)
+print("Generated text (before):", result)
+print("Generated text (no_repeat_ngram_size=3):", result_no_repeat)
+print(
+    "Repetition rate before: "
+    f"{repetition_rate(result, n=3):.2f}%"
+)
+print(
+    "Repetition rate after: "
+    f"{repetition_rate(result_no_repeat, n=3):.2f}%"
+)
 
 
 # 2. Kiểm thử các giá trị Length Penalty
@@ -35,7 +56,8 @@ for alpha in [0.0, 0.6, 1.0]:
         max_new_tokens=70,
         beam_width=5,
         length_penalty=alpha,
-        min_new_tokens=0
+        min_new_tokens=20,
+        no_repeat_ngram_size=3
     )
 
     print("Generated text:", result)
@@ -64,7 +86,8 @@ result = beam_search_decode(
     max_new_tokens=80,
     beam_width=5,
     length_penalty=0.6,
-    min_new_tokens=60
+    min_new_tokens=60,
+    no_repeat_ngram_size=3
 )
 
 generated_token_count = len(
