@@ -190,7 +190,10 @@ def main():
         (
             "Greedy",
             greedy_decode,
-            {"min_new_tokens": MIN_NEW_TOKENS}
+            {
+                "min_new_tokens": MIN_NEW_TOKENS,
+                "no_repeat_ngram_size": 3
+            }
         ),
 
         (
@@ -199,7 +202,8 @@ def main():
             {
                 "beam_width": 5,
                 "length_penalty": 0.6,
-                "min_new_tokens": MIN_NEW_TOKENS
+                "min_new_tokens": MIN_NEW_TOKENS,
+                "no_repeat_ngram_size": 3
             }
         ),
 
