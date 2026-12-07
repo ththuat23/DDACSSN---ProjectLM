@@ -140,7 +140,12 @@ def summarize_results(results):
 
         row = {
             "method": method,
-            "samples": len(records),
+            "samples": (
+                len({record["prompt_id"] for record in records})
+                if method in {"Greedy", "Beam Search"}
+                and all("prompt_id" in record for record in records)
+                else len(records)
+            ),
             "seeds": len({
                 record.get("seed")
                 for record in records
