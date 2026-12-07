@@ -123,4 +123,9 @@ python -m jupyter notebook experiments\experiment.ipynb
   báo cáo trung bình ± độ lệch chuẩn qua 3 seed: 42, 123 và 2026.
 - Thực hiện khảo sát nhỏ với `temperature ∈ {0.7, 1.0, 1.3}` và
   `top-p ∈ {0.8, 0.9, 0.95}`; vẽ đồ thị Distinct-2 theo perplexity.
+- Trong thí nghiệm `min20_3seeds`, số mẫu của Greedy và Beam Search được tính
+  theo 20 prompt duy nhất (không tính lặp lại qua 3 seed); hai phương pháp này
+  dùng `no_repeat_ngram_size=3`. Chạy `python compare_repetition_min20_3seeds.py`
+  để so sánh repetition rate trước/sau và lưu kết quả tại
+  `results/repetition_comparison_min20_3seeds.csv`.
 
