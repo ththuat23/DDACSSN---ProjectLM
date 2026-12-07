@@ -121,8 +121,12 @@ python -m jupyter notebook experiments\experiment.ipynb
 - Thay nội dung `.gitignore` bằng mẫu dành cho dự án Python.
 - Đặt `min_new_tokens` cho tất cả phương pháp lấy mẫu, chạy lại thí nghiệm và
   báo cáo trung bình ± độ lệch chuẩn qua 3 seed: 42, 123 và 2026.
-- Thực hiện khảo sát nhỏ với `temperature ∈ {0.7, 1.0, 1.3}` và
-  `top-p ∈ {0.8, 0.9, 0.95}`; vẽ đồ thị Distinct-2 theo perplexity.
+- Khảo sát `temperature ∈ {0.7, 1.0, 1.3}` ×
+  `top-p ∈ {0.8, 0.9, 0.95}` trên 20 prompt (5 prompt/category), 3 seed;
+  kết quả lưu trong `results/temperature_top_p_survey_20prompts.csv` và
+  `results/temperature_top_p_survey_20prompts_distinct2_vs_perplexity.png`.
+  Chạy bằng `python survey_temperature_top_p.py`; dữ liệu khảo sát 4 prompt
+  trước đó được giữ nguyên.
 - Trong thí nghiệm `min20_3seeds`, số mẫu của Greedy và Beam Search được tính
   theo 20 prompt duy nhất (không tính lặp lại qua 3 seed); hai phương pháp này
   dùng `no_repeat_ngram_size=3`. Chạy `python compare_repetition_min20_3seeds.py`
