@@ -13,6 +13,7 @@ result = top_p_decode(
     tokenizer,
     prompt,
     max_new_tokens=50,
+    min_new_tokens=20,
     top_p=0.9
 )
 

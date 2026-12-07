@@ -12,6 +12,8 @@ result = temperature_decode(
     model,
     tokenizer,
     prompt,
+    max_new_tokens=50,
+    min_new_tokens=20,
     temperature=0.7
 )
 

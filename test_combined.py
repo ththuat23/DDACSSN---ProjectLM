@@ -13,6 +13,7 @@ text_topk_temp = combined_decode(
     tokenizer,
     prompt,
     max_new_tokens=70,
+    min_new_tokens=20,
     temperature=0.8,
     top_k=50
 )
@@ -23,6 +24,7 @@ text_topp_temp = combined_decode(
     tokenizer,
     prompt,
     max_new_tokens=70,
+    min_new_tokens=20,
     temperature=0.8,
     top_p=0.9
 )
