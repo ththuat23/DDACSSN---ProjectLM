@@ -97,6 +97,21 @@ class TestMinimumGeneratedTokens(unittest.TestCase):
         self.assertAlmostEqual(row["distinct_1_mean"], 7 / 6)
         self.assertAlmostEqual(row["distinct_1_std"], (7 / 12) ** 0.5)
 
+    def test_summary_counts_unique_prompts_for_greedy_and_beam(self):
+        results = [
+            {"method": method, "prompt_id": prompt_id, "seed": seed}
+            for method in ("Greedy", "Beam Search")
+            for prompt_id in (1, 2)
+            for seed in (42, 123, 2026)
+        ]
+
+        rows = summarize_results(results)
+
+        self.assertEqual(
+            {row["method"]: row["samples"] for row in rows},
+            {"Greedy": 2, "Beam Search": 2}
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
