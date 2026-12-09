@@ -127,9 +127,15 @@ python -m jupyter notebook experiments\experiment.ipynb
   `results/temperature_top_p_survey_20prompts_distinct2_vs_perplexity.png`.
   Chạy bằng `python survey_temperature_top_p.py`; dữ liệu khảo sát 4 prompt
   trước đó được giữ nguyên.
+
+## 8. Cập nhật tuần 6
 - Trong thí nghiệm `min20_3seeds`, số mẫu của Greedy và Beam Search được tính
   theo 20 prompt duy nhất (không tính lặp lại qua 3 seed); hai phương pháp này
   dùng `no_repeat_ngram_size=3`. Chạy `python compare_repetition_min20_3seeds.py`
   để so sánh repetition rate trước/sau và lưu kết quả tại
   `results/repetition_comparison_min20_3seeds.csv`.
+- Bổ sung demo Streamlit trong `app.py`: nhập prompt, chọn một trong 7 phương
+  pháp giải mã, điều chỉnh độ dài và tham số phương pháp, rồi xem văn bản sinh.
+  Greedy và Beam Search có tùy chọn ngăn lặp trigram. Khởi chạy bằng
+  `python -m streamlit run app.py` (không chạy trực tiếp `python app.py`).
 
