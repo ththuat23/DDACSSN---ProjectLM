@@ -19,6 +19,7 @@ from run_experiments_min20_3seeds import (
 BASE_DIR = Path(__file__).resolve().parent
 BASELINE_FILE = BASE_DIR / "results" / "evaluation_details_min20_3seeds.json"
 OUTPUT_FILE = BASE_DIR / "results" / "repetition_comparison_min20_3seeds.csv"
+DETAIL_FILE = BASE_DIR / "results" / "repetition_comparison_details_min20_3seeds.json"
 NO_REPEAT_NGRAM_SIZE = 3
 
 
@@ -74,6 +75,7 @@ def main():
     ]
 
     comparison = []
+    generated_details = []
     for method, decode_function, parameters in decoders:
         method_baseline = baseline_rates[method]
         selected_ids = {item["id"] for item in prompts}
@@ -99,7 +101,19 @@ def main():
                 no_repeat_ngram_size=NO_REPEAT_NGRAM_SIZE,
                 **parameters
             )
-            after_rates.append(repetition_rate(generated_text, n=3))
+            after_rate = repetition_rate(generated_text, n=3)
+            after_rates.append(after_rate)
+            generated_details.append({
+                "method": method,
+                "prompt_id": item["id"],
+                "category": item["category"],
+                "prompt": item["prompt"],
+                "generated_text": generated_text,
+                "repetition_rate_after_percent": after_rate
+            })
+            print("Generated text (no_repeat_ngram_size=3):")
+            print(generated_text)
+            print(f"Repetition rate after: {after_rate:.2f}%")
 
         before_mean = average(list(before_by_prompt.values()))
         after_mean = average(after_rates)
@@ -118,6 +132,14 @@ def main():
         writer.writeheader()
         writer.writerows(comparison)
 
+    with open(DETAIL_FILE, "w", encoding="utf-8") as file:
+        json.dump(
+            generated_details,
+            file,
+            ensure_ascii=False,
+            indent=2
+        )
+
     for row in comparison:
         print(
             f"{row['method']}: {row['repetition_rate_before_mean_percent']:.2f}% "
@@ -126,6 +148,7 @@ def main():
             f"{row['repetition_rate_decrease_percentage_points']:.2f} pp)"
         )
     print("Saved:", OUTPUT_FILE)
+    print("Generated texts saved:", DETAIL_FILE)
 
 
 if __name__ == "__main__":
